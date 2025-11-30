@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Chamada - {{ curso.titulo }}{% endblock %}
+
+{% block content %}
+  <h2>Lista de Chamada</h2>
+  <h4>Curso: {{ curso.titulo }}</h4>
+  <p><strong>Data:</strong> {{ data_hoje|date:"d/m/Y" }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <ul class="list-group">
+      {% for aluno in alunos %}
+        <li class="list-group-item">
+          <input class="form-check-input me-2" type="checkbox" name="presentes" value="{{ aluno.id }}" id="aluno_{{ aluno.id }}">
+          <label class="form-check-label stretched-link" for="aluno_{{ aluno.id }}">
+            {{ aluno.first_name }} {{ aluno.last_name }} ({{ aluno.username }})
+          </label>
+        </li>
+      {% empty %}
+        <li class="list-group-item">Nenhum aluno matriculado neste curso.</li>
+      {% endfor %}
+    </ul>
+    <br>
+    <button type="submit" class="btn btn-primary">Salvar Presença</button>
+    <a href="{% url 'detalhe_curso' curso.id %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Tutor Virtual - {{ curso.titulo }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex align-items-center">
+                    <h4 class="mb-0 me-auto">🤖 Tutor IA: {{ curso.titulo }}</h4>
+                    <a href="{% url 'detalhe_curso' curso.id %}" class="btn btn-sm btn-light text-primary">Voltar ao Curso</a>
+                </div>
+                
+                <div class="card-body" style="min-height: 400px; background-color: #f8f9fa;">
+                    <!-- Área do Chat -->
+                    <div id="chat-container" class="d-flex flex-column gap-3 mb-4">
+                        <!-- Mensagem inicial da IA -->
+                        <div class="align-self-start p-3 bg-white border rounded shadow-sm" style="max-width: 80%;">
+                            <p class="mb-0">Olá, {{ user.first_name }}! Sou o seu tutor virtual de <strong>{{ curso.titulo }}</strong>. Em que posso ajudar hoje?</p>
+                        </div>
+                    </div>
+
+                    <!-- Área de Loading (Escondida por padrão) -->
+                    <div id="loading" class="text-center mb-3 d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">A pensar...</span>
+                        </div>
+                        <small class="d-block text-muted mt-1">A pensar na resposta...</small>
+                    </div>
+
+                    <!-- Formulário de Envio -->
+                    <form id="form-chat" class="mt-auto">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" id="pergunta" class="form-control" placeholder="Digite a sua dúvida aqui..." required>
+                            <button class="btn btn-primary" type="submit">Enviar Pergunta</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script para fazer o Chat funcionar sem recarregar a página (AJAX) -->
+<script>
+    document.getElementById('form-chat').addEventListener('submit', function(e) {
+        e.preventDefault(); // Impede a página de recarregar
+        
+        const perguntaInput = document.getElementById('pergunta');
+        const pergunta = perguntaInput.value;
+        const chatContainer = document.getElementById('chat-container');
+        const loading = document.getElementById('loading');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        if (!pergunta) return;
+
+        // 1. Adiciona a pergunta do aluno ao chat
+        chatContainer.innerHTML += `
+            <div class="align-self-end p-3 bg-primary text-white rounded shadow-sm" style="max-width: 80%;">
+                <p class="mb-0">${pergunta}</p>
+            </div>
+        `;
+        
+        perguntaInput.value = ''; // Limpa o campo
+        loading.classList.remove('d-none'); // Mostra o loading
+        chatContainer.scrollTop = chatContainer.scrollHeight; // Rola para baixo
+
+        // 2. Envia para o servidor (Django)
+        fetch(window.location.href, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+            body: `pergunta=${encodeURIComponent(pergunta)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none'); // Esconde o loading
+            
+            // 3. Adiciona a resposta da IA ao chat
+            if (data.resposta) {
+                // Formata o texto (quebras de linha)
+                const respostaFormatada = data.resposta.replace(/\n/g, '<br>');
+                
+                chatContainer.innerHTML += `
+                    <div class="align-self-start p-3 bg-white border rounded shadow-sm" style="max-width: 80%;">
+                        <p class="mb-0">${respostaFormatada}</p>
+                    </div>
+                `;
+            } else {
+                alert('Erro: ' + data.erro);
+            }
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        })
+        .catch(error => {
+            loading.classList.add('d-none');
+            alert('Erro de conexão.');
+            console.error(error);
+        });
+    });
+</script>
+{% endblock %}

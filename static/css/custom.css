@@ -1,0 +1,124 @@
+/* static/css/custom.css */
+
+/* =============================================================== */
+/* 1. CORES E FONTES GLOBAIS */
+/* =============================================================== */
+
+/* Vamos usar um gradiente azul-púrpura como tema principal */
+:root {
+    --gradiente-principal: linear-gradient(90deg, #4e54c8, #8f94fb);
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+}
+
+/* =============================================================== */
+/* 2. BARRA DE NAVEGAÇÃO VIBRANTE (COM GRADIENTE) */
+/* =============================================================== */
+.navbar {
+    background: var(--gradiente-principal) !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Adiciona uma sombra suave */
+}
+
+/* =============================================================== */
+/* 3. ANIMAÇÃO DE INTERAÇÃO NOS CARTÕES (O EFEITO "POP") */
+/* =============================================================== */
+.card {
+    border: none; /* Remove a borda padrão */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Sombra suave padrão */
+    transition: all 0.3s ease-in-out; /* Esta é a magia! Anima todas as mudanças */
+}
+
+.card:hover {
+    transform: translateY(-10px); /* Move o cartão 10px para cima */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* Sombra mais forte para dar profundidade */
+}
+
+/* =============================================================== */
+/* 4. BOTÕES DINÂMICOS (COM GRADIENTE E EFEITO DE HOVER) */
+/* =============================================================== */
+.btn-primary {
+    background: var(--gradiente-principal);
+    border: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(143, 148, 251, 0.4);
+}
+
+.btn-primary:hover {
+    transform: scale(1.05); /* Aumenta ligeiramente o tamanho do botão */
+    box-shadow: 0 4px 15px rgba(143, 148, 251, 0.6);
+}
+
+/* =============================================================== */
+/* 5. ANIMAÇÃO DE CARREGAMENTO (FAZ OS CARTÕES "SURGIREM") */
+/* =============================================================== */
+
+/* Define a animação: começa transparente e 30px abaixo, termina opaco na posição 0 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Esta classe será aplicada aos nossos cartões no HTML.
+  'forwards' mantém o estado final da animação.
+*/
+.card-animation {
+    opacity: 0; /* Começa invisível */
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* BÓNUS: Faz com que os cartões apareçam em cascata, não todos de uma vez.
+   Cada cartão espera um décimo de segundo a mais que o anterior.
+*/
+.card-animation:nth-child(1) { animation-delay: 0.1s; }
+.card-animation:nth-child(2) { animation-delay: 0.2s; }
+.card-animation:nth-child(3) { animation-delay: 0.3s; }
+.card-animation:nth-child(4) { animation-delay: 0.4s; }
+.card-animation:nth-child(5) { animation-delay: 0.5s; }
+.card-animation:nth-child(6) { animation-delay: 0.6s; }
+
+/* =============================================================== */
+/* 6. LOGOTIPO DE TEXTO DINÂMICO (COM "BRILHO") */
+/* =============================================================== */
+
+/* =============================================================== */
+/* 6. LOGOTIPO DE TEXTO DINÂMICO (VERSÃO MAIS RÁPIDA E VISÍVEL) */
+/* =============================================================== */
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+
+    /* 1. O Gradiente (Mais Nítido e Brilhante)
+       A base do texto será um cinza-prateado (#cccccc)
+       O "brilho" será um branco puro (#ffffff) e muito mais focado.
+    */
+    background-image: linear-gradient(
+        -60deg, 
+        #cccccc 40%,  /* Base do texto (prata) */
+        #ffffff 50%,  /* O brilho (branco puro) */
+        #cccccc 60%   /* Base do texto (prata) */
+    ) !important;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent !important;
+
+    /* 2. A Animação (Mais Rápida) */
+    background-size: 300% 100%;
+    /* MUDÁMOS DE 8s PARA 3s. Ficará muito mais rápido! */
+    animation: shimmer 3s linear infinite; 
+}
+
+/* 3. A Animação em si (Define o movimento) */
+@keyframes shimmer {
+    from { background-position: 150% 50%; }
+    to { background-position: -150% 50%; }
+}

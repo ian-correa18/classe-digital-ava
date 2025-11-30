@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Criar Nova Tarefa{% endblock %}
+
+{% block content %}
+  <h2>Criar Nova Tarefa</h2>
+  <p>Preencha os dados abaixo para a nova tarefa do curso: <strong>{{ curso.titulo }}</strong></p>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    {{ form|crispy }}
+
+    <button type="submit" class="btn btn-primary">Salvar Tarefa</button>
+    <a href="{% url 'detalhe_curso' curso.id %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+{% endblock %}

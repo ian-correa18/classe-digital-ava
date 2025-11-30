@@ -1,0 +1,194 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Classe Digital{% endblock %}</title>
+
+    <!-- =============================================================== -->
+    <!-- CONFIGURAÇÕES PWA (APP MOBILE) -->
+    <!-- =============================================================== -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#4e54c8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Classe Digital">
+    <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
+
+    <!-- BOOTSTRAP CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- NOSSO CSS CUSTOMIZADO -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+
+    <!-- =============================================================== -->
+    <!-- ESTILO DA VINHETA (SPLASH SCREEN) -->
+    <!-- =============================================================== -->
+    <style>
+        #vinheta-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease-out, visibility 0.6s;
+            
+            /* FUNDO ANIMADO (AURORA) */
+            background: linear-gradient(-45deg, #4e54c8, #8f94fb, #00d2ff, #3a7bd5);
+            background-size: 400% 400%;
+            animation: gradientBG 6s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .vinheta-content {
+            text-align: center;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .vinheta-texto {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .vinheta-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+</head>
+<body style="font-family: 'Nunito', sans-serif;">
+    
+    <!-- =============================================================== -->
+    <!-- A VINHETA -->
+    <!-- =============================================================== -->
+    <div id="vinheta-overlay">
+        <div class="vinheta-content">
+            <h1 class="vinheta-texto">Classe Digital</h1>
+            <div class="vinheta-loader"></div>
+        </div>
+    </div>
+
+    <!-- BARRA DE NAVEGAÇÃO -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            
+            <!-- LOGOTIPO (Texto com efeito) -->
+            <a class="navbar-brand" href="{% url 'home' %}">Classe Digital</a> 
+
+            <div class="ms-auto">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'perfil' %}" class="nav-link text-white me-3">Olá, {{ user.username }}</a>
+                    
+                    <form class="d-inline" action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">Sair</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary">Entrar</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    
+        <!-- Onde as páginas são carregadas -->
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- =============================================================== -->
+    <!-- SCRIPT LÓGICO DA VINHETA + PWA (ATUALIZADO) -->
+    <!-- =============================================================== -->
+    <script>
+        // 1. Registo do PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/serviceworker.js').catch(function(err) {
+                console.log('Erro PWA', err);
+            });
+        }
+
+        // 2. LÓGICA INTELIGENTE DA VINHETA
+        window.addEventListener('load', function() {
+            const vinheta = document.getElementById('vinheta-overlay');
+            
+            // Pega o endereço atual da página
+            const path = window.location.pathname;
+
+            // Define o que é a "Home" (Raiz ou Lista de Cursos)
+            // O Django redireciona '/' para '/cursos/', então verificamos ambas
+            const isHome = path === '/cursos/' || path === '/';
+            
+            // Verifica se já viu a vinheta nesta sessão
+            const jaViu = sessionStorage.getItem('vinheta_vista');
+
+            // LÓGICA: Se for Home OU se for a primeira vez, MOSTRA A VINHETA
+            if (isHome || !jaViu) {
+                
+                // Marca que já viu (para as páginas internas não mostrarem)
+                sessionStorage.setItem('vinheta_vista', 'true');
+
+                // Mostra a animação por 2.5 segundos
+                setTimeout(function() {
+                    vinheta.style.opacity = '0'; // Desaparece suavemente
+                    
+                    setTimeout(function() {
+                        vinheta.style.display = 'none'; // Remove do HTML
+                    }, 500); // Tempo da transição CSS
+                }, 2500);
+
+            } else {
+                // Se for página interna (ex: detalhes) E já tiver visto:
+                // Esconde IMEDIATAMENTE para navegação rápida
+                vinheta.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

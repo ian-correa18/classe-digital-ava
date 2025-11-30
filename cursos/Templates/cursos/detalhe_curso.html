@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ curso.titulo }}{% endblock %}
+
+{% block content %}
+  
+  <!-- =============================================================== -->
+  <!-- CABEÇALHO COM TÍTULO E BOTÃO DE PDF -->
+  <!-- =============================================================== -->
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="mb-0">{{ curso.titulo }}</h1>
+      <p class="lead text-muted">Professor: {{ curso.professor|default:"A definir" }}</p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <!-- 1. BOTÃO TUTOR IA -->
+      <a href="{% url 'tutor_ia' curso.id %}" class="btn btn-outline-primary d-flex align-items-center gap-2">
+        <span style="font-size: 1.2rem;">🤖</span>
+        Tutor IA
+      </a>
+
+      <!-- 2. BOTÃO DE DECLARAÇÃO (Apenas para Alunos Matriculados) -->
+      {% if user.perfil == 'AL' and user in curso.alunos.all %}
+        <a href="{% url 'gerar_declaracao' curso.id %}" class="btn btn-outline-danger d-flex align-items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-pdf-fill" viewBox="0 0 16 16">
+            <path d="M5.523 12.424c.14-.082.293-.162.459-.238a7.878 7.878 0 0 1-.45.606c-.28.337-.498.516-.635.572a.266.266 0 0 1-.035.012.282.282 0 0 1-.026-.044c-.056-.11-.054-.216.04-.36.106-.165.319-.354.647-.548zm2.455-1.647c-.119.025-.237.05-.356.078a21.148 21.148 0 0 0 .5-1.05 12.045 12.045 0 0 0 .51.858c-.217.032-.436.07-.654.114zm2.525.939a3.881 3.881 0 0 1-.435-.41c.228.005.434.02.624.049.028.01.058.03.092.055.036.027.07.065.114.113.043.048.09.107.132.177.042.07.076.146.102.226a.79.79 0 0 1 .029.284c0 .365-.377.616-.882.616a6.34 6.34 0 0 1-2.265-.571c-.106.031-.216.061-.328.09-.536.142-1.139.323-1.783.581-.17.393-.362.773-.568 1.122-.327.556-.79.728-1.177.728-.456 0-.863-.34-1.042-.838-.166-.463-.063-.97.226-1.473.218-.378.575-.76 1.043-1.116.482-.367 1.03-.627 1.51-.796.13-.437.253-.892.367-1.353.213-.858.37-1.794.37-2.744 0-1.156-.28-2.132-.762-2.663-.297-.327-.65-.486-1.022-.486-.627 0-1.112.44-1.112 1.079 0 .56.198 1.165.554 1.774.497.836 1.256 1.615 2.118 2.235.915.658 1.747 1.177 2.47 1.533.576-.185 1.16-.349 1.734-.487.943-.228 1.913-.329 2.776-.329 1.34 0 2.215.563 2.215 1.349 0 .734-.52 1.236-1.312 1.236a5.53 5.53 0 0 1-1.433-.235zm-3.883-2.91c-.255-.326-.437-.74-.52-1.222a.523.523 0 0 1 .005-.09c.03-.196.132-.346.276-.346.12 0 .222.091.237.262.019.21-.073.648-.23 1.113-.063.186-.142.383-.237.577.192-.083.395-.17.606-.256-.246-.013-.496-.03-.737-.038z"/>
+            <path fill-rule="evenodd" d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+          </svg>
+          Declaração de Matrícula
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  
+  <hr>
+
+  <!-- =============================================================== -->
+  <!-- ESTRUTURA DE ABAS (TABS) - APENAS 5 ABAS -->
+  <!-- =============================================================== -->
+  <ul class="nav nav-tabs" id="cursoTab" role="tablist">
+    <li class="nav-item"><button class="nav-link active" id="sobre-tab" data-bs-toggle="tab" data-bs-target="#sobre-content">Sobre</button></li>
+    <li class="nav-item"><button class="nav-link" id="presenca-tab" data-bs-toggle="tab" data-bs-target="#presenca-content">Presença</button></li>
+    <li class="nav-item"><button class="nav-link" id="materiais-tab" data-bs-toggle="tab" data-bs-target="#materiais-content">Materiais</button></li>
+    <li class="nav-item"><button class="nav-link" id="tarefas-tab" data-bs-toggle="tab" data-bs-target="#tarefas-content">Tarefas</button></li>
+    <li class="nav-item"><button class="nav-link" id="forum-tab" data-bs-toggle="tab" data-bs-target="#forum-content">Fórum</button></li>
+    <!-- A ABA QUIZZES FOI REMOVIDA -->
+  </ul>
+
+  <!-- CONTEÚDO DAS ABAS -->
+  <div class="tab-content" id="cursoTabContent">
+    
+    <!-- 1. Sobre -->
+    <div class="tab-pane fade show active p-3" id="sobre-content">
+      <h4>Descrição</h4> <p>{{ curso.descricao|linebreaks }}</p>
+    </div>
+
+    <!-- 2. Presença -->
+    <div class="tab-pane fade p-3" id="presenca-content">
+        {% if user.perfil == 'PR' and user == curso.professor %}
+            <h4>Painel de Chamada</h4> <a href="{% url 'marcar_presenca' curso.id %}" class="btn btn-info fw-bold">Acessar Painel</a>
+        {% elif user.perfil == 'AL' and user in curso.alunos.all %}
+            <h4>Minha Presença</h4>
+            {% if presenca_hoje %} <div class="alert alert-success"><strong>Presença registrada!</strong></div>
+            {% else %}
+                <form action="{% url 'aluno_marcar_presenca' curso.id %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-success">Marcar Presença</button></form>
+            {% endif %}
+        {% else %} <p>Indisponível.</p> {% endif %}
+    </div>
+
+    <!-- 3. Materiais -->
+    <div class="tab-pane fade p-3" id="materiais-content">
+        <h4>Materiais</h4>
+        {% if materiais %}
+            <ul class="list-group">{% for m in materiais %}<li class="list-group-item"><a href="{{ m.arquivo.url }}" target="_blank">{{ m.titulo }}</a></li>{% endfor %}</ul>
+        {% else %} <p>Nenhum material.</p> {% endif %}
+    </div>
+    
+    <!-- 4. Tarefas -->
+    <div class="tab-pane fade p-3" id="tarefas-content">
+      <h4>Tarefas</h4>
+      {% if user == curso.professor %} <a href="{% url 'criar_tarefa' curso.id %}" class="btn btn-primary mb-3">Criar Nova Tarefa</a> {% endif %}
+      {% if atividades %}
+        <div class="list-group">
+          {% for tarefa in atividades %}
+            {% if user == curso.professor %}
+              <a href="{% url 'painel_correcao' curso.id tarefa.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between"><h5 class="mb-1 text-info">{{ tarefa.titulo }} (Corrigir)</h5><small>{{ tarefa.data_entrega|date:"d/m H:i" }}</small></div>
+              </a>
+            {% else %}
+              <a href="{% url 'detalhe_tarefa' curso.id tarefa.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between"><h5 class="mb-1">{{ tarefa.titulo }}</h5><small>{{ tarefa.data_entrega|date:"d/m H:i" }}</small></div>
+                <div class="mt-2">
+                  {% if tarefa.status_envio == "Corrigido" %}<span class="badge bg-success">Nota: {{ tarefa.nota_aluno }}</span>
+                  {% elif tarefa.status_envio == "Enviado" %}<span class="badge bg-warning text-dark">Enviado</span>
+                  {% else %}<span class="badge bg-danger">Pendente</span>{% endif %}
+                </div>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %} <p>Nenhuma tarefa.</p> {% endif %}
+    </div>
+
+    <!-- 5. Fórum -->
+    <div class="tab-pane fade p-3" id="forum-content">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Dúvidas e Discussões</h4>
+        <a href="{% url 'criar_topico' curso.id %}" class="btn btn-success">+ Nova Dúvida</a>
+      </div>
+      {% if curso.topicos.all %}
+        <div class="list-group">
+          {% for topico in curso.topicos.all %}
+            <a href="{% url 'detalhe_topico' curso.id topico.id %}" class="list-group-item list-group-item-action">
+              <div class="d-flex w-100 justify-content-between"><h5 class="mb-1">{{ topico.titulo }}</h5><small>{{ topico.data_criacao|date:"d/m" }}</small></div>
+              <small><span class="badge bg-secondary">{{ topico.respostas.count }} respostas</span></small>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %} <div class="alert alert-light text-center"><p>Sem discussões.</p></div> {% endif %}
+    </div>
+
+  </div>
+
+  <br>
+  <a href="{% url 'lista_cursos' %}" class="btn btn-secondary mt-3">Voltar</a>
+{% endblock %}

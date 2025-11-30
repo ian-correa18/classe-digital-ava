@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ tarefa.titulo }}{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-md-7">
+      <h2>{{ tarefa.titulo }}</h2>
+      <p class="text-muted">Data de Entrega: {{ tarefa.data_entrega|date:"d/m/Y H:i" }}</p>
+      <hr>
+      <h4>Descrição</h4>
+      <p>{{ tarefa.descricao|linebreaks }}</p>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header">
+          <h4>O Meu Envio</h4>
+        </div>
+        <div class="card-body">
+          
+          {% if submissao %}
+            
+            {% if submissao.nota is not None %}
+              <div class="alert alert-success">
+                <h4 class="alert-heading">Tarefa Corrigida! 🎉</h4>
+                <p>O professor já corrigiu o seu trabalho.</p>
+                <hr>
+                <h3>Nota: {{ submissao.nota }} / 10</h3>
+              </div>
+              
+              <h5>Feedback do Professor:</h5>
+              {% if submissao.feedback %}
+                <div class="card bg-light-subtle p-3">
+                  {{ submissao.feedback|linebreaks }}
+                </div>
+              {% else %}
+                <p class="text-muted">Nenhum feedback foi deixado.</p>
+              {% endif %}
+
+            {% else %}
+              <div class="alert alert-info">
+                <h5 class="alert-heading">Trabalho Enviado!</h5>
+                <p>Você enviou o seu trabalho em {{ submissao.data_envio|date:"d/m/Y" }} às {{ submissao.data_envio|time:"H:i" }}.</p>
+                <a href="{{ submissao.arquivo_enviado.url }}" target="_blank" class="alert-link">Ver o meu envio</a>
+                <hr>
+                <p class="mb-0">Aguardando correção do professor.</p>
+              </div>
+            {% endif %}
+            <hr>
+            <p class="text-muted">Pode enviar novamente para substituir o ficheiro anterior (isto reiniciará o status de correção).</p>
+          
+          {% else %}
+            <div class="alert alert-warning">
+              <strong>Status:</strong> Pendente
+            </div>
+          {% endif %}
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-primary mt-3">
+              {% if submissao %}
+                Substituir Envio
+              {% else %}
+                Enviar Trabalho
+              {% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="{% url 'detalhe_curso' curso.id %}" class="btn btn-secondary mt-4">Voltar para o Curso</a>
+{% endblock %}
